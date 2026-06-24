@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyponatremia Protocol · Watson TBW · ODS Risk · DDAVP</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; }
+        body { font-family: 'Segoe UI', Roboto, system-ui, sans-serif; background: #eef2f7; padding: 12px; color: #1e2a3a; }
+        .container { max-width: 1500px; margin: 0 auto; background: #ffffff; border-radius: 20px; padding: 18px 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.05); }
+        h1 { font-size: 1.6rem; font-weight: 600; color: #0b2b40; display: flex; align-items: center; gap: 8px; margin: 0 0 2px 0; letter-spacing: -0.3px; }
+        h1 small { font-size: 0.75rem; font-weight: 400; color: #5b6f82; margin-left: 8px; }
+        .subtitle { color: #4a5f73; font-size: 0.8rem; margin-bottom: 18px; border-bottom: 1px solid #e9edf2; padding-bottom: 8px; display: flex; flex-wrap: wrap; gap: 12px 20px; }
+        .subtitle span { background: #f0f4fa; padding: 2px 10px; border-radius: 30px; }
+        .layout { display: grid; grid-template-columns: 320px 1fr 300px; gap: 16px; }
+        @media (max-width: 1200px) { .layout { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+        .card { background: #f8fafd; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; transition: 0.15s; }
+        .card-yellow { background: #fffbf0; border-left: 5px solid #e67e22; border-color: #f3d9b0; }
+        .card-blue { background: #f2f7ff; border-left: 5px solid #2d7fc1; border-color: #c5d9f0; }
+        .card-green { background: #f0faf5; border-left: 5px solid #1d8b4e; border-color: #b5dec9; }
+        .card-purple { background: #f7f3ff; border-left: 5px solid #7c4d9e; border-color: #d6c6ea; }
+        .card-ods { background: #fff6f6; border-left: 5px solid #c0392b; border-color: #f5c6cb; }
+        .card-k { background: #fffcf0; border-left: 5px solid #d48c2c; border-color: #f0d9a0; }
+        .card-ddavp { background: #f6f2ff; border-left: 5px solid #7c4d9e; border-color: #d6c6ea; }
+        h2 { font-size: 1.1rem; margin: 6px 0 8px 0; font-weight: 600; color: #1a3344; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+        h3 { font-size: 0.95rem; margin: 0 0 8px 0; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+        h4 { font-size: 0.85rem; margin: 6px 0 4px 0; font-weight: 600; }
+        label { display: block; font-size: 0.7rem; font-weight: 600; color: #3d5569; text-transform: uppercase; letter-spacing: 0.3px; margin-top: 8px; }
+        input, select { width: 100%; padding: 8px 10px; border: 1px solid #d0d8e0; border-radius: 10px; font-size: 0.9rem; background: white; transition: 0.1s; font-family: inherit; }
+        input:focus, select:focus { border-color: #2d7fc1; outline: none; box-shadow: 0 0 0 3px rgba(45,127,193,0.15); }
+        input[type="range"] { width: 100%; padding: 0; margin: 6px 0; background: transparent; }
+        input[type="checkbox"] { width: 18px; height: 18px; accent-color: #2d7fc1; margin-right: 6px; }
+        .row { display: flex; gap: 10px; }
+        .row > * { flex: 1; }
+        .btn { padding: 10px 16px; border: none; border-radius: 30px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.15s; color: white; background: #2d7fc1; }
+        .btn:hover { opacity: 0.85; transform: scale(0.98); }
+        .btn-block { width: 100%; }
+        .btn-red { background: #c0392b; }
+        .btn-green { background: #1d8b4e; }
+        .btn-orange { background: #d48c2c; }
+        .btn-purple { background: #7c4d9e; }
+        .btn-blue { background: #2d7fc1; }
+        .rate-box { font-size: 1.4rem; font-weight: 700; text-align: center; padding: 12px; border-radius: 16px; border: 2px dashed #2d7fc1; margin: 6px 0; color: #0b2b40; background: #f2f7ff; }
+        .rate-box.red { border-color: #c0392b; background: #fff6f6; color: #a93226; }
+        .rate-box.green { border-color: #1d8b4e; background: #f0faf5; color: #1a6e3e; }
+        .alert { padding: 10px 14px; border-radius: 12px; font-size: 0.8rem; font-weight: 500; margin: 6px 0; }
+        .alert-blue { background: #e8f0fe; border-left: 4px solid #2d7fc1; color: #1a3f5c; }
+        .alert-red { background: #fff0ee; border-left: 4px solid #c0392b; color: #922b21; }
+        .alert-green { background: #e6f5ed; border-left: 4px solid #1d8b4e; color: #0f4d2e; }
+        .alert-orange { background: #fff6e8; border-left: 4px solid #d48c2c; color: #7d5a1c; }
+        .alert-purple { background: #f2edff; border-left: 4px solid #7c4d9e; color: #4b2d6b; }
+        .ods-banner { background: #fff0ee; border: 2px solid #c0392b; border-radius: 12px; padding: 12px; margin: 8px 0; font-weight: 600; color: #922b21; animation: pulse-ods 1.8s ease-in-out infinite alternate; }
+        @keyframes pulse-ods { from { box-shadow: 0 0 6px rgba(192,57,43,0.15); } to { box-shadow: 0 0 18px rgba(192,57,43,0.35); } }
+        .ods-checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 0.78rem; }
+        .ods-check-item { display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 6px; }
+        .risk-present { background: #ffe6e6; border: 1px solid #f5c6cb; }
+        .strategy-tabs { display: flex; gap: 6px; margin: 6px 0; }
+        .strategy-tab { flex: 1; padding: 12px 6px; text-align: center; border: 2px solid #d0d8e0; border-radius: 14px; font-weight: 600; cursor: pointer; background: white; transition: 0.1s; font-size: 0.85rem; }
+        .strategy-tab.active-bolus { border-color: #c0392b; background: #fff0ee; color: #a93226; box-shadow: 0 0 0 2px rgba(192,57,43,0.15); }
+        .strategy-tab.active-steady { border-color: #1d8b4e; background: #e6f5ed; color: #1a6e3e; box-shadow: 0 0 0 2px rgba(29,139,78,0.15); }
+        .correction-choice { display: flex; gap: 8px; margin: 8px 0; }
+        .correction-option { flex: 1; padding: 12px 6px; border: 2px solid #d0d8e0; border-radius: 14px; cursor: pointer; text-align: center; font-weight: 600; background: white; transition: 0.1s; }
+        .correction-option.active { border-color: #2d7fc1; background: #f2f7ff; box-shadow: 0 0 0 2px rgba(45,127,193,0.15); }
+        .correction-option .sub { font-size: 0.65rem; color: #5b6f82; display: block; margin-top: 2px; }
+        .chosen-indicator { display: inline-block; padding: 2px 12px; border-radius: 30px; font-size: 0.7rem; font-weight: 700; margin-left: 8px; }
+        .regular-chosen { background: #fff6e8; color: #d48c2c; border: 1px solid #f0d9a0; }
+        .conservative-chosen { background: #f2edff; color: #7c4d9e; border: 1px solid #d6c6ea; }
+        .graph-wrapper { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; margin: 12px 0; }
+        .graph-svg { width: 100%; height: 240px; }
+        .legend-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.7rem; margin-bottom: 6px; }
+        .legend-item { display: flex; align-items: center; gap: 4px; }
+        .legend-line { width: 24px; height: 3px; border-radius: 3px; }
+        .legend-dash { width: 24px; height: 0; border-top: 2px dashed; }
+        .table-box { max-height: 400px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
+        th { background: #1e2a3a; color: white; padding: 8px 4px; position: sticky; top: 0; z-index: 5; font-weight: 600; }
+        td { padding: 6px 4px; border-bottom: 1px solid #edf2f7; text-align: center; vertical-align: middle; }
+        .row-danger { background: #fff0ee; }
+        .row-warning { background: #fff6e8; }
+        .row-success { background: #e6f5ed; }
+        .inp-na { width: 70px; padding: 6px 4px; text-align: center; font-weight: 700; font-size: 1.1rem; border: 1px solid #d0d8e0; border-radius: 8px; }
+        .rescue-detail { text-align: left; font-size: 0.65rem; line-height: 1.5; padding: 4px 4px; }
+        .order-step { display: block; margin: 1px 0; padding-left: 8px; border-left: 2px solid #d0d8e0; }
+        .order-step.red { border-left-color: #c0392b; }
+        .order-step.orange { border-left-color: #d48c2c; }
+        .order-step.green { border-left-color: #1d8b4e; }
+        .full-width { grid-column: 1 / -1; }
+        .result-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+        .result-box { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; text-align: center; }
+        .result-box .value { font-size: 1.5rem; font-weight: 700; }
+        .value.orange { color: #d48c2c; }
+        .value.red { color: #c0392b; }
+        .value.purple { color: #7c4d9e; }
+        .calc-box { background: #f2f5f9; padding: 8px 10px; border-radius: 10px; font-size: 0.75rem; font-family: 'Courier New', monospace; margin: 4px 0; }
+        .dose-tag { background: #fff6e8; border: 1px solid #f0d9a0; padding: 2px 10px; border-radius: 30px; font-weight: 700; display: inline-block; font-size: 0.75rem; }
+        .label-eu { background: #003399; color: #ffcc00; padding: 0 8px; border-radius: 30px; font-size: 0.6rem; font-weight: 700; display: inline-block; }
+        .label-warn { background: #c0392b; color: white; padding: 0 8px; border-radius: 30px; font-size: 0.6rem; font-weight: 700; display: inline-block; }
+        .label-spot { background: #d5f5e3; color: #1a6e3e; padding: 0 8px; border-radius: 30px; font-size: 0.6rem; font-weight: 700; display: inline-block; }
+        .wean-table { width: 100%; font-size: 0.7rem; }
+        .wean-table td { padding: 6px; text-align: left; }
+        .wean-success { background: #e6f5ed; }
+        .wean-fail { background: #fff0ee; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 24px; border-radius: 20px; max-width: 750px; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+        .modal-close { float: right; background: #c0392b; color: white; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 1.2rem; line-height: 32px; text-align: center; }
+        .detail-btn { background: #2d7fc1; color: white; border: none; border-radius: 30px; padding: 2px 12px; font-size: 0.6rem; cursor: pointer; margin-left: 6px; }
+        .protocol-box { background: #f2f5f9; border-radius: 12px; padding: 12px; margin: 6px 0; font-size: 0.8rem; }
+        .protocol-box ol { margin: 4px 0; padding-left: 20px; }
+        .protocol-box li { margin: 4px 0; }
+        .therapy-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin: 6px 0; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.75rem; }
+        .info-item { background: white; padding: 6px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; }
+        .info-item strong { display: block; font-size: 0.6rem; color: #5b6f82; }
+        .big-num { font-size: 1.8rem; font-weight: 700; text-align: center; padding: 4px; border-radius: 12px; }
+        .big-num.green { background: #e6f5ed; color: #1a6e3e; }
+        .big-num.red { background: #fff0ee; color: #a93226; }
+        .big-num.orange { background: #fff6e8; color: #d48c2c; }
+        .strategy-card { border-radius: 16px; padding: 16px; margin: 12px 0; }
+        .undercorrection { background: #fffcf0; border: 2px solid #f0d9a0; border-left: 6px solid #d48c2c; }
+        .overcorrection { background: #fff6f6; border: 2px solid #f5c6cb; border-left: 6px solid #c0392b; }
+        .formula-highlight { background: #f2f5f9; border: 1px solid #d0d8e0; border-radius: 10px; padding: 8px 12px; font-family: 'Courier New', monospace; font-size: 0.85rem; white-space: pre-wrap; line-height: 1.6; margin: 4px 0; }
+        .flex { display: flex; gap: 8px; flex-wrap: wrap; }
+        .gap-2 { gap: 6px; }
+        .mt-2 { margin-top: 6px; }
+        .mb-1 { margin-bottom: 4px; }
+        .text-muted { color: #5b6f82; font-size: 0.7rem; }
+        .na-big { font-size: 1.3rem; font-weight: 700; }
+        .urea-adjust-box { background: #f0faf5; border: 2px solid #1d8b4e; border-radius: 12px; padding: 10px; margin: 8px 0; }
+        .urea-adjust-box h4 { color: #1a6e3e; margin: 0 0 4px 0; }
+        .fluid-advice { font-size: 0.8rem; padding: 8px 12px; border-radius: 10px; margin: 4px 0; }
+        .fluid-advice.standard { background: #e8f0fe; border-left: 4px solid #2d7fc1; }
+        .fluid-advice.relaxed { background: #e6f5ed; border-left: 4px solid #1d8b4e; }
+        @media (max-width: 600px) { .container { padding: 10px; } .layout { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🧂 Hyponatremia Protocol <small>ESE 2014 · Watson TBW · ODS · DDAVP Clamp</small></h1>
+    <div class="subtitle"><span>🚨 Bolus / 💧 Steady</span><span>⚡ Catch-Up</span><span>🛡️ Conservative (+10) / 🎯 Regular (+18)</span><span>📈 Na⁺ trajectory</span><span>🔑 K⁺ guided</span></div>
+
+    <div class="layout">
+        <!-- LEFT COLUMN -->
+        <div>
+            <div class="card">
+                <h3>👤 Patient & TBW</h3>
+                <label>Sex</label><select id="sex"><option value="male">Male</option><option value="female" selected>Female</option></select>
+                <div class="row"><div><label>Age</label><input type="number" id="age" value="58"></div><div><label>Weight (kg)</label><input type="number" id="weight" value="62"></div></div>
+                <div class="row"><div><label>Height (cm)</label><input type="number" id="height" value="162"></div></div>
+                <div class="mt-2"><strong>TBW (Watson):</strong> <span id="tbwDisplay" style="color:#2d7fc1;">31.0 L</span></div>
+                <div class="text-muted" id="tbwFormula"></div>
+            </div>
+
+            <div class="card">
+                <h3>🎚️ Initial Na⁺ & K⁺</h3>
+                <label>Serum Na⁺ (mmol/L)</label>
+                <input type="range" id="naSlider" min="100" max="130" value="108" step="0.5">
+                <div style="text-align:center;font-size:1.8rem;font-weight:700;"><span id="naDisplay">108.0</span> mmol/L</div>
+                <div class="row"><div><label>Serum K⁺ (mmol/L)</label><input type="number" id="kLevel" value="3.2" step="0.1" min="2.0" max="6.0"></div></div>
+                <div id="kAdvice" style="font-size:0.75rem;padding:6px 10px;border-radius:10px;margin-top:4px;"></div>
+                <label>Duration</label><select id="timing"><option value="chronic" selected>Chronic (>48h)</option><option value="acute">Acute (<48h)</option></select>
+                <label>Symptoms</label><select id="symptoms"><option value="severe">Severe (seizure, coma)</option><option value="moderate" selected>Moderate (confusion)</option><option value="mild">Mild / Asymptomatic</option></select>
+                <div class="mt-2"><strong>Target:</strong> <span style="color:#1d8b4e;" id="targetDisplay">Na⁺ 126 @ 48h → 128-130 @ 72h</span></div>
+            </div>
+
+            <div class="card card-ods">
+                <h3 style="color:#c0392b;">⚠️ ODS Risk Factors <span class="label-warn">CHECK</span></h3>
+                <div class="ods-checklist">
+                    <div class="ods-check-item" id="odsItem1"><input type="checkbox" id="odsNa105"><label style="display:inline;font-weight:400;text-transform:none;margin:0;">Na⁺ &lt;105</label></div>
+                    <div class="ods-check-item risk-present" id="odsItem2"><input type="checkbox" id="odsHypoK" checked><label style="display:inline;font-weight:400;text-transform:none;margin:0;">Hypokalemia (K⁺ &lt;3.5)</label></div>
+                    <div class="ods-check-item" id="odsItem3"><input type="checkbox" id="odsMalnutrition"><label style="display:inline;font-weight:400;text-transform:none;margin:0;">Malnutrition</label></div>
+                    <div class="ods-check-item" id="odsItem4"><input type="checkbox" id="odsAlcohol"><label style="display:inline;font-weight:400;text-transform:none;margin:0;">Alcohol Use</label></div>
+                    <div class="ods-check-item" id="odsItem5"><input type="checkbox" id="odsLiver"><label style="display:inline;font-weight:400;text-transform:none;margin:0;">Liver Disease</label></div>
+                    <div class="ods-check-item" id="odsItem6"><input type="checkbox" id="odsThiazide"><label style="display:inline;font-weight:400;text-transform:none;margin:0;">Thiazide Use</label></div>
+                    <div class="ods-check-item" id="odsItem7"><input type="checkbox" id="odsElderly"><label style="display:inline;font-weight:400;text-transform:none;margin:0;">Elderly (>65)</label></div>
+                    <div class="ods-check-item" id="odsItem8"><input type="checkbox" id="odsHypoxia"><label style="display:inline;font-weight:400;text-transform:none;margin:0;">Hypoxemia</label></div>
+                </div>
+                <div id="odsRiskBanner" style="display:none;"></div>
+                <div id="odsRiskAdjustment" style="font-size:0.75rem;margin-top:4px;"></div>
+            </div>
+
+            <div class="card">
+                <h3>🩺 Strategy</h3>
+                <div class="strategy-tabs">
+                    <div class="strategy-tab active-bolus" id="tabBolus" onclick="setStrategy('bolus')">🚨<br><strong>Bolus</strong></div>
+                    <div class="strategy-tab" id="tabSteady" onclick="setStrategy('steady')">💧<br><strong>Steady</strong></div>
+                </div>
+                <div id="strategyMsg" class="alert alert-red" style="margin-top:6px;font-size:0.75rem;padding:8px 12px;"><strong>🚨 BOLUS ACTIVE</strong></div>
+            </div>
+
+            <div class="card" style="border:2px solid #d0d8e0;">
+                <h3>🎯 Correction Pace <span id="correctionPaceBadge" class="chosen-indicator regular-chosen">REGULAR</span></h3>
+                <div class="correction-choice">
+                    <div class="correction-option regular active" id="paceRegular" onclick="setCorrectionPace('regular')">
+                        <span class="title">🎯 Regular</span>
+                        <span class="sub">48h: Na⁰ + 18</span>
+                        <span class="sub" id="regularTargetLabel">108 → 126</span>
+                    </div>
+                    <div class="correction-option conservative" id="paceConservative" onclick="setCorrectionPace('conservative')">
+                        <span class="title">🛡️ Conservative</span>
+                        <span class="sub">48h: Na⁰ + 10</span>
+                        <span class="sub" id="conservativeTargetLabel">108 → 118</span>
+                    </div>
+                </div>
+                <div id="paceMsg" class="text-muted" style="margin-top:4px;"></div>
+            </div>
+        </div>
+
+        <!-- MIDDLE COLUMN -->
+        <div id="middleCol"></div>
+
+        <!-- RIGHT COLUMN -->
+        <div>
+            <div class="card card-blue"><h3>💧 Phase 1 (0→48h)</h3><button onclick="updateAll()" class="btn btn-blue btn-block">🔄 Calculate</button><div id="infusionResult" class="mt-2"></div></div>
+            <div class="card card-green"><h3>🌿 Phase 2 (48→72h)</h3>
+                <div class="row"><div><label>Na⁺ 48h</label><input type="number" id="maintNa48" value="126"></div><div><label>Target 72h</label><input type="number" id="maintTarget72" value="128" min="120" max="135"></div></div>
+                <button onclick="updateAll()" class="btn btn-green btn-block">🌿 Calculate</button><div id="maintenanceResult" class="mt-2"></div>
+            </div>
+            <div class="card" style="border:2px solid #d48c2c;"><h3 style="color:#d48c2c;">⚡ Catch-Up</h3>
+                <div class="row"><div><label>Current Na⁺</label><input type="number" id="catchNa" value="108"></div><div><label>Target Hr</label><input type="number" id="catchHr" value="12"></div></div>
+                <label>Window</label><select id="catchWindow"><option value="2">2h</option><option value="3" selected>3h</option><option value="4">4h</option></select>
+                <button onclick="updateAll()" class="btn btn-orange btn-block">⚡ Calculate</button><div id="catchUpResult" class="mt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESCUE BANNERS -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;">
+        <div class="card" style="border-left:5px solid #c0392b;background:#fff6f6;"><h3 style="color:#c0392b;">🛑 Overcorrection Rescue</h3><div style="font-size:0.8rem;">❶ STOP 3% | ❷ D5W = (Excess × TBW) ÷ Target × 1000 mL | ❸ DDAVP 1-2 mcg IV | ❹ Recheck q1h</div></div>
+        <div class="card" style="border-left:5px solid #d48c2c;background:#fffcf0;"><h3 style="color:#d48c2c;">⚡ Undercorrection Rescue</h3><div style="font-size:0.8rem;">≥1 below target: ↑ rate/bolus | 1-3: Aggressive | >3: Bolus + ↑ rate</div></div>
+    </div>
+
+    <div id="summaryAlert" class="alert alert-blue"></div>
+
+    <!-- GRAPH -->
+    <div class="graph-wrapper">
+        <h3 style="margin:0 0 2px 0;">📈 Na⁺ Trajectory</h3>
+        <div class="legend-row"><span class="legend-item"><span class="legend-line" style="background:#2d7fc1;"></span> Target</span><span class="legend-item"><span class="legend-dash" style="border-color:#c0392b;"></span> Upper</span><span class="legend-item"><span class="legend-dash" style="border-color:#d48c2c;"></span> Lower</span><span class="legend-item"><span style="color:#c0392b;">●</span> Actual</span><span class="legend-item" id="paceLegend" style="display:none;"><span class="legend-dash" style="border-color:#7c4d9e;"></span> Reg Ref</span></div>
+        <svg class="graph-svg" id="graphSvg" viewBox="0 0 900 240"></svg>
+    </div>
+
+    <!-- SERIAL TABLE -->
+    <div class="card"><h3>📊 Serial Na⁺ Tracking — <span id="tablePaceLabel" style="color:#d48c2c;">🎯 Regular (+18)</span></h3>
+        <div class="table-box"><table><thead><tr><th>Time</th><th>Hr</th><th>Target Na⁺</th><th>Upper</th><th>Lower</th><th>Actual Na⁺</th><th>Δ</th><th>Status</th><th style="min-width:480px;">📋 Detailed Orders</th></tr></thead><tbody id="tableBody"></tbody></table></div>
+        <div style="margin-top:8px;"><button onclick="updateAll()" class="btn btn-green">📊 Refresh</button> <button onclick="clearData()" class="btn btn-orange">🗑️ Clear</button></div>
+    </div>
+
+    <!-- FURST -->
+    <div class="card card-purple"><h3 style="color:#7c4d9e;">💧 Furst & Second-Line</h3>
+        <div style="background:#f0faf5;border:1px solid #b5dec9;border-radius:12px;padding:10px;margin-bottom:6px;">
+            <h4 style="color:#1a6e3e;">🔬 SPOT Urine <span class="label-spot">SINGLE VOID</span></h4>
+            <div class="row"><div><label>Urine Na⁺</label><input type="number" id="furstUNa" value="85"></div><div><label>Urine K⁺</label><input type="number" id="furstUK" value="40"></div><div><label>Plasma Na⁺</label><input type="number" id="furstPNa" value="108"></div></div>
+        </div>
+        <div style="background:#f2f7ff;border:1px solid #c5d9f0;border-radius:12px;padding:10px;margin-bottom:6px;">
+            <h4 style="color:#1a3f5c;">🪣 24h Collection <span class="label-24h" style="background:#d6eaf8;color:#1a5276;padding:0 8px;border-radius:30px;font-size:0.6rem;font-weight:700;">OPTIONAL</span></h4>
+            <div class="row"><div><label>24h Urine Vol</label><input type="number" id="furstVol" value="1400"></div><div><label>Insensible Loss</label><input type="number" id="furstIns" value="800"></div></div>
+        </div>
+        <button onclick="updateAll()" class="btn btn-purple btn-block">🧮 Calculate Furst</button>
+        <div id="furstResult" class="mt-2"></div>
+        <div id="furstDetails" class="mt-1"></div>
+    </div>
+
+    <!-- 2ND LINE -->
+    <div class="card full-width" style="border-left:5px solid #c0392b;margin-top:10px;background:#fffcfc;">
+        <h2 style="color:#c0392b;">💊 Second-Line Therapy</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="therapy-card" style="border-left:4px solid #7c4d9e;">
+                <h4 style="color:#7c4d9e;">Urea <span class="label-eu">EU PREFERRED</span></h4>
+                <p><span class="dose-tag">15g BID</span> | Max 60g/d | $5-10/d | No ODS risk ✅</p>
+                <div style="font-size:0.7rem;color:#1a6e3e;margin-top:4px;background:#e6f5ed;padding:6px 10px;border-radius:8px;">
+                    <strong>💧 Fluid adjustment:</strong> Urea causes osmotic diuresis → <strong>liberalize fluids</strong> to 1000-1500 mL/d (↑ from 500-1000)
+                </div>
+                <!-- Urea checkbox for fluid adjustment -->
+                <div style="margin-top:6px;display:flex;align-items:center;gap:6px;font-size:0.75rem;">
+                    <input type="checkbox" id="ureaTherapy" onchange="updateFluidAdvice()">
+                    <label for="ureaTherapy" style="display:inline;text-transform:none;font-weight:600;margin:0;color:#1a6e3e;">✅ Urea started (15g BID) — adjust fluid restriction</label>
+                </div>
+            </div>
+            <div class="therapy-card" style="border-left:4px solid #2d7fc1;">
+                <h4 style="color:#2d7fc1;">Tolvaptan <span class="label-warn">HOSPITAL ONLY</span></h4>
+                <p><span class="dose-tag">15mg daily</span> | Max 60mg/d | $300-500/d | Black Box ⚠️</p>
+                <div style="font-size:0.7rem;color:#922b21;margin-top:4px;background:#fff0ee;padding:6px 10px;border-radius:8px;">
+                    <strong>⚠️ Fluid restriction:</strong> Must maintain <strong>strict 500-800 mL/d</strong> — tolvaptan can cause rapid overcorrection
+                </div>
+            </div>
+        </div>
+        <!-- Fluid advice banner -->
+        <div id="fluidAdviceBanner" class="fluid-advice standard" style="margin-top:8px;">
+            <strong>💧 Fluid restriction:</strong> 500-1000 mL/d (standard)
+        </div>
+    </div>
+
+    <!-- POTASSIUM -->
+    <div class="card full-width card-k"><h2 style="color:#d48c2c;">🔑 Potassium (K⁺) Correction — ODS Prevention</h2>
+        <p style="font-size:0.8rem;color:#7d5a1c;margin-bottom:8px;"><strong>Why:</strong> Hypokalemia is an <strong>independent ODS risk factor</strong>. Correct K⁺ first, then Na⁺.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+            <div style="background:#fffcf0;border:1px solid #f0d9a0;border-radius:12px;padding:10px;"><h4 style="color:#d48c2c;">🟡 Mild (K⁺ 3.0-3.4)</h4><ul style="font-size:0.75rem;padding-left:16px;"><li>KCl 40 mEq PO BID-TID</li><li>IV KCl 10 mEq/h if NPO</li><li>Recheck K⁺ q4-6h</li></ul></div>
+            <div style="background:#fff6e8;border:2px solid #f0d9a0;border-radius:12px;padding:10px;"><h4 style="color:#d48c2c;">🟠 Moderate (K⁺ 2.5-2.9)</h4><ul style="font-size:0.75rem;padding-left:16px;"><li>IV KCl 10-20 mEq/h (central)</li><li>Oral KCl 40-60 mEq q4-6h</li><li><strong>Delay aggressive Na⁺ correction</strong></li></ul></div>
+            <div style="background:#fff0ee;border:2px solid #c0392b;border-radius:12px;padding:10px;"><h4 style="color:#c0392b;">🔴 Severe (K⁺ &lt;2.5)</h4><ul style="font-size:0.75rem;padding-left:16px;"><li><strong>ICU + cardiac monitor</strong></li><li>IV KCl 20 mEq/h central</li><li><strong>HOLD Na⁺ correction</strong></li></ul></div>
+        </div>
+        <div class="alert alert-orange mt-2" style="font-size:0.75rem;"><strong>🔑 Clinical Pearl:</strong> For every 1 mmol/L rise in Na⁺, aim for ≥0.5 mmol/L rise in K⁺.</div>
+    </div>
+
+    <!-- DDAVP CLAMP -->
+    <div class="card full-width card-ddavp"><h2 style="color:#7c4d9e;">💉 DDAVP Clamp — Na⁺-Guided Wean</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="background:#f7f3ff;border:1px solid #d6c6ea;border-radius:12px;padding:10px;"><h4 style="color:#7c4d9e;">📋 Indications</h4><ul style="font-size:0.75rem;padding-left:16px;"><li>≥2 ODS risk factors</li><li>Na⁺ rising too fast (>8 in 8h)</li><li>Overcorrection rescue</li><li>Severe hypokalemia</li></ul></div>
+            <div style="background:#fff6f6;border:1px solid #f5c6cb;border-radius:12px;padding:10px;"><h4 style="color:#c0392b;">🚫 Contraindications</h4><ul style="font-size:0.75rem;padding-left:16px;"><li>Primary polydipsia</li><li>Fluid overload / pulmonary edema</li><li>Active coronary ischemia</li></ul></div>
+        </div>
+        <div style="background:#f7f3ff;border:2px solid #7c4d9e;border-radius:16px;padding:14px;margin-top:10px;">
+            <h4 style="color:#7c4d9e;">💉 5-Step Protocol</h4>
+            <div class="protocol-box"><strong>STEP 1 — Prep:</strong> Confirm indication, baseline Na⁺/K⁺, IV access, Foley.</div>
+            <div class="protocol-box"><strong>STEP 2 — Dosing:</strong> <span class="dose-tag">1-2 mcg IV/SC q8-12h</span> (IV preferred).</div>
+            <div class="protocol-box"><strong>STEP 3 — Fluids:</strong> D5W mL-for-mL urine output. 3% saline for desired Na⁺ rise.</div>
+            <div class="protocol-box"><strong>STEP 4 — Monitoring:</strong> Na⁺ q2-4h, K⁺ q4-6h, I/Os.</div>
+            <div class="protocol-box"><strong>STEP 5 — Na⁺-Guided Wean:</strong> If Na⁺ RISES during wean → <strong style="color:#c0392b;">ABORT, resume DDAVP</strong>.</div>
+            <div class="alert alert-purple" style="font-size:0.75rem;"><strong>🔑 Key:</strong> If Na⁺ rises during weaning, patient is NOT ready. Resume DDAVP.</div>
+            <table class="wean-table"><thead><tr><th>Na⁺ Response</th><th>Action</th></tr></thead><tbody>
+                <tr class="wean-fail"><td><strong>RISES >1-2</strong></td><td>🛑 ABORT — Resume DDAVP</td></tr>
+                <tr class="wean-success"><td><strong>Stable ±1</strong></td><td>✅ Continue wean</td></tr>
+                <tr><td><strong>DROPS >1-2</strong></td><td>⬇️ Reduce D5W or extend interval</td></tr>
+            </tbody></table>
+        </div>
+    </div>
+
+    <!-- STRATEGY 1: UNDERCORRECTION -->
+    <div class="full-width strategy-card undercorrection"><h2 style="color:#d48c2c;">⚡ Strategy 1 — Undercorrection Rescue (vs TARGET)</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+                <div style="background:#fffcf0;border:1px solid #f0d9a0;border-radius:12px;padding:10px;"><h4 style="color:#d48c2c;">📐 Watson TBW</h4><div class="formula-highlight" id="watsonFormulaDisplay1"></div></div>
+                <div style="background:#fffcf0;border:1px solid #f0d9a0;border-radius:12px;padding:10px;margin-top:6px;">
+                    <div class="row"><div><label>Measured Na⁺</label><input type="number" id="underNa" value="112" step="0.1"></div><div><label>Target Na⁺</label><input type="number" id="underTarget" value="117" step="0.1"></div></div>
+                    <div class="row mt-2"><div><label>Time Point (h)</label><input type="number" id="underHr" value="12" step="0.5"></div></div>
+                    <button onclick="calcUndercorrectionWatson()" class="btn btn-orange btn-block" style="margin-top:6px;">⚡ Calculate</button>
+                </div>
+            </div>
+            <div><div style="background:white;border:1px solid #e2e8f0;border-radius:12px;padding:10px;min-height:180px;"><h4 style="color:#d48c2c;">📋 Results</h4><div id="undercorrectionWatsonResult"><span class="text-muted">Enter values and click Calculate</span></div></div></div>
+        </div>
+    </div>
+
+    <!-- STRATEGY 2: OVERCORRECTION -->
+    <div class="full-width strategy-card overcorrection"><h2 style="color:#c0392b;">🛑 Strategy 2 — Overcorrection Rescue (vs TARGET)</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+                <div style="background:#fff6f6;border:1px solid #f5c6cb;border-radius:12px;padding:10px;"><h4 style="color:#c0392b;">📐 Watson TBW</h4><div class="formula-highlight" id="watsonFormulaDisplay2"></div></div>
+                <div style="background:#fff6f6;border:1px solid #f5c6cb;border-radius:12px;padding:10px;margin-top:6px;">
+                    <div class="row"><div><label>Measured Na⁺</label><input type="number" id="overNa" value="121" step="0.1"></div><div><label>Target Na⁺</label><input type="number" id="overTarget" value="117" step="0.1"></div></div>
+                    <div class="row mt-2"><div><label>Time Point (h)</label><input type="number" id="overHr" value="6" step="0.5"></div><div><label>D5W Duration (h)</label><input type="number" id="overDuration" value="4" step="0.5" min="1" max="12"></div></div>
+                    <button onclick="calcOvercorrectionWatson()" class="btn btn-red btn-block" style="margin-top:6px;">🛑 Calculate</button>
+                </div>
+            </div>
+            <div><div style="background:white;border:1px solid #e2e8f0;border-radius:12px;padding:10px;min-height:180px;"><h4 style="color:#c0392b;">📋 Results</h4><div id="overcorrectionWatsonResult"><span class="text-muted">Enter values and click Calculate</span></div></div></div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal" id="undercorrectionModal"><div class="modal-content"><button class="modal-close" onclick="closeUndercorrectionModal()">×</button><h3 style="color:#d48c2c;">⚡ Undercorrection — Detailed</h3><div id="undercorrectionModalContent"></div></div></div>
+
+    <div style="text-align:center;font-size:0.6rem;color:#5b6f82;margin-top:12px;">⚠️ Educational tool. Verify all doses. Watson TBW. Regular: Na⁰ + 18 | Conservative: Na⁰ + 10</div>
+</div>
+
+<script>
+    // ---------- GLOBALS ----------
+    const N513 = 513, MH = 72;
+    let strategy = 'bolus';
+    let correctionPace = 'regular';
+    let odsHighRisk = false;
+    let readings = {};
+
+    function gv(id) { const el = document.getElementById(id); return el ? (parseFloat(el.value) || 0) : 0; }
+    function na0() { return parseFloat(document.getElementById('naSlider').value); }
+
+    function tbwWatson() {
+        const s = document.getElementById('sex').value;
+        const a = gv('age') || 58, w = gv('weight') || 62, h = gv('height') || 162;
+        if (w <= 0 || h <= 0) return s === 'male' ? 40 : 31;
+        let tbw;
+        if (s === 'male') tbw = 2.447 - (0.09516 * a) + (0.1074 * h) + (0.3362 * w);
+        else tbw = -2.097 + (0.1069 * h) + (0.2466 * w);
+        return Math.max(20, Math.min(60, tbw));
+    }
+    function tbw() { return tbwWatson(); }
+
+    function getWatsonFormulaText() {
+        const s = document.getElementById('sex').value;
+        const a = gv('age') || 58, w = gv('weight') || 62, h = gv('height') || 162;
+        const tbwVal = tbwWatson();
+        if (s === 'male') {
+            return `TBW = 2.447 − 0.09516 × ${a} + 0.1074 × ${h} + 0.3362 × ${w}\nTBW = ${tbwVal.toFixed(1)} L`;
+        } else {
+            return `TBW = −2.097 + 0.1069 × ${h} + 0.2466 × ${w}\nTBW = ${tbwVal.toFixed(1)} L`;
+        }
+    }
+
+    function getTarget48() {
+        const na = na0();
+        return correctionPace === 'conservative' ? na + 10 : na + 18;
+    }
+
+    function getCorrectionLimits() {
+        if (correctionPace === 'conservative') return { d1: 5, d2: 5, h: 0.5 };
+        const t = document.getElementById('timing').value;
+        return t === 'acute' ? { d1: 12, d2: 10, h: 1.0 } : { d1: 10, d2: 8, h: 0.5 };
+    }
+
+    function lims() {
+        const base = getCorrectionLimits();
+        if (odsHighRisk && correctionPace === 'regular') {
+            base.d1 = Math.max(8, base.d1 - 2);
+            base.d2 = Math.max(6, base.d2 - 2);
+            base.h = Math.max(0.4, base.h - 0.1);
+        }
+        return base;
+    }
+
+    function rise(na, bl, tbw) { if (tbw <= 0 || bl <= 0) return 0; return ((N513 - na) * bl) / (tbw + bl); }
+
+    function tgt(na, h, tbw, lim, bv) {
+        const T48 = getTarget48();
+        const t72 = gv('maintTarget72') || (T48 + 2);
+        if (h > 48) { const f = Math.min(1, (h - 48) / 24); return T48 + f * (t72 - T48); }
+        if (strategy === 'bolus') {
+            const d = (gv('bolusDuration') || 20) / 60;
+            const bl = bv / 1000;
+            const br2 = rise(na, bl, tbw);
+            const pn = na + br2;
+            if (h <= d) return na + (br2 * h / d);
+            return pn + ((h - d) / (48 - d)) * (T48 - pn);
+        }
+        return na + (h / 48) * (T48 - na);
+    }
+
+    function mxOk(na, h, lim) {
+        if (h <= 24) return na + (lim.d1 * h / 24);
+        if (h <= 48) return na + lim.d1 + (lim.d2 * (h - 24) / 24);
+        return Math.min(na + lim.d1 + lim.d2 + (lim.d2 * (h - 48) / 24), 135);
+    }
+
+    function mnOk(na, h, tbw, lim, bv) {
+        const tt = tgt(na, h, tbw, lim, bv);
+        return Math.max(na, tt - 2);
+    }
+
+    // ---------- FLUID ADVICE (Urea adjustment) ----------
+    function updateFluidAdvice() {
+        const ureaChecked = document.getElementById('ureaTherapy').checked;
+        const banner = document.getElementById('fluidAdviceBanner');
+        if (ureaChecked) {
+            banner.className = 'fluid-advice relaxed';
+            banner.innerHTML = `
+                <strong>💧 Fluid restriction (Urea-adjusted):</strong> 1000-1500 mL/d 
+                <span style="display:block;font-size:0.7rem;color:#1a6e3e;margin-top:2px;">
+                    ⬆️ Urea 15g BID causes osmotic diuresis → liberalize fluids to prevent dehydration & AKI
+                </span>
+                <span style="display:block;font-size:0.65rem;color:#1a6e3e;margin-top:2px;">
+                    📊 Monitor urine output: if >2500 mL/d → further liberalize to 1500-2000 mL/d
+                </span>
+            `;
+        } else {
+            banner.className = 'fluid-advice standard';
+            banner.innerHTML = `
+                <strong>💧 Fluid restriction:</strong> 500-1000 mL/d (standard)
+                <span style="display:block;font-size:0.7rem;color:#1a3f5c;margin-top:2px;">
+                    If starting Urea → check box above to liberalize to 1000-1500 mL/d
+                </span>
+            `;
+        }
+    }
+
+    // ---------- ODS ----------
+    function updateODSRisk() {
+        const checks = [
+            document.getElementById('odsNa105').checked,
+            document.getElementById('odsHypoK').checked,
+            document.getElementById('odsMalnutrition').checked,
+            document.getElementById('odsAlcohol').checked,
+            document.getElementById('odsLiver').checked,
+            document.getElementById('odsThiazide').checked,
+            document.getElementById('odsElderly').checked,
+            document.getElementById('odsHypoxia').checked
+        ];
+        odsHighRisk = checks.some(c => c);
+        const count = checks.filter(c => c).length;
+        const items = ['odsItem1','odsItem2','odsItem3','odsItem4','odsItem5','odsItem6','odsItem7','odsItem8'];
+        for (let i=0; i<items.length; i++) {
+            const el = document.getElementById(items[i]);
+            if (el) el.className = 'ods-check-item' + (checks[i] ? ' risk-present' : '');
+        }
+        const banner = document.getElementById('odsRiskBanner');
+        const adjustment = document.getElementById('odsRiskAdjustment');
+        if (odsHighRisk) {
+            banner.style.display = 'block';
+            banner.className = 'ods-banner';
+            banner.innerHTML = `<strong>⚠️ HIGH-RISK — ${count} factor(s)!</strong> Conservative pace strongly recommended.`;
+            adjustment.innerHTML = `<strong style="color:#c0392b;">🛑 ODS Risk Present:</strong> Switch to 🛡️ Conservative pace (Na⁰ + 10).`;
+        } else {
+            banner.style.display = 'none';
+            adjustment.innerHTML = `<span style="color:#1d8b4e;">✅ No ODS risk factors. Regular pace appropriate.</span>`;
+        }
+        updateKAdvice();
+        updateAll();
+    }
+
+    function updateKAdvice() {
+        const k = gv('kLevel');
+        const advice = document.getElementById('kAdvice');
+        if (k <= 0) { advice.innerHTML = ''; return; }
+        if (k < 2.5) {
+            advice.innerHTML = '<span style="color:#c0392b;font-weight:700;">🔴 K⁺ <2.5 — SEVERE:</span> ICU. Central KCl 20 mEq/h. <strong>HOLD Na⁺ correction.</strong>';
+            advice.style.background = '#fff0ee'; advice.style.border = '1px solid #c0392b';
+        } else if (k < 3.0) {
+            advice.innerHTML = '<span style="color:#d48c2c;font-weight:700;">🟠 K⁺ 2.5-2.9:</span> IV KCl 10-20 mEq/h. <strong>Delay Na⁺ correction.</strong>';
+            advice.style.background = '#fff6e8'; advice.style.border = '1px solid #f0d9a0';
+        } else if (k < 3.5) {
+            advice.innerHTML = '<span style="color:#d48c2c;font-weight:700;">🟡 K⁺ 3.0-3.4:</span> KCl 40 mEq PO/IV.';
+            advice.style.background = '#fffcf0'; advice.style.border = '1px solid #f0d9a0';
+        } else {
+            advice.innerHTML = '<span style="color:#1d8b4e;font-weight:700;">✅ K⁺ ≥3.5 — Normal.</span>';
+            advice.style.background = '#e6f5ed'; advice.style.border = '1px solid #b5dec9';
+        }
+    }
+
+    // ---------- STRATEGY ----------
+    function setStrategy(s) {
+        strategy = s;
+        document.getElementById('tabBolus').className = 'strategy-tab' + (s === 'bolus' ? ' active-bolus' : '');
+        document.getElementById('tabSteady').className = 'strategy-tab' + (s === 'steady' ? ' active-steady' : '');
+        const msg = document.getElementById('strategyMsg');
+        if (s === 'bolus') { msg.innerHTML = '<strong style="color:#c0392b;">🚨 BOLUS ACTIVE</strong>'; msg.className = 'alert alert-red'; }
+        else { msg.innerHTML = '<strong style="color:#1d8b4e;">💧 STEADY ACTIVE</strong>'; msg.className = 'alert alert-green'; }
+        updateAll();
+    }
+
+    function setCorrectionPace(pace) {
+        correctionPace = pace;
+        const na = na0();
+        const T48 = getTarget48();
+        document.getElementById('paceRegular').className = 'correction-option regular' + (pace === 'regular' ? ' active' : '');
+        document.getElementById('paceConservative').className = 'correction-option conservative' + (pace === 'conservative' ? ' active' : '');
+        document.getElementById('regularTargetLabel').textContent = `${na.toFixed(0)} → ${(na+18).toFixed(0)}`;
+        document.getElementById('conservativeTargetLabel').textContent = `${na.toFixed(0)} → ${(na+10).toFixed(0)}`;
+        const badge = document.getElementById('correctionPaceBadge');
+        const msg = document.getElementById('paceMsg');
+        const paceLegend = document.getElementById('paceLegend');
+        const tableLabel = document.getElementById('tablePaceLabel');
+        const targetDisplay = document.getElementById('targetDisplay');
+        if (pace === 'conservative') {
+            badge.className = 'chosen-indicator conservative-chosen';
+            badge.textContent = '🛡️ CONSERVATIVE';
+            msg.innerHTML = `<span style="color:#7c4d9e;">🛡️ Conservative: Target 48h = Na⁰ + 10 = ${T48.toFixed(0)}. Slower, safer.</span>`;
+            paceLegend.style.display = 'inline';
+            tableLabel.innerHTML = `🛡️ Conservative (48h: ${T48.toFixed(0)} = Na⁰ + 10)`;
+            tableLabel.style.color = '#7c4d9e';
+            targetDisplay.innerHTML = `Na⁺ ${T48.toFixed(0)} @ 48h → ${(T48+2).toFixed(0)}-${(T48+5).toFixed(0)} @ 72h`;
+            targetDisplay.style.color = '#7c4d9e';
+        } else {
+            badge.className = 'chosen-indicator regular-chosen';
+            badge.textContent = '🎯 REGULAR';
+            msg.innerHTML = `<span style="color:#d48c2c;">🎯 Regular: Target 48h = Na⁰ + 18 = ${T48.toFixed(0)}.</span>`;
+            paceLegend.style.display = 'none';
+            tableLabel.innerHTML = `🎯 Regular (48h: ${T48.toFixed(0)} = Na⁰ + 18)`;
+            tableLabel.style.color = '#d48c2c';
+            targetDisplay.innerHTML = `Na⁺ ${T48.toFixed(0)} @ 48h → ${(T48+2).toFixed(0)}-${(T48+5).toFixed(0)} @ 72h`;
+            targetDisplay.style.color = '#1d8b4e';
+        }
+        updateAll();
+    }
+
+    // ---------- UNDERCORRECTION DETAIL ----------
+    function calcUndercorrectionDetail(an, tt, h) {
+        const na = na0(), tb = tbw(), lim = lims();
+        const deficit = tt - an;
+        if (deficit <= 0) return null;
+        const maxHr = lim.h;
+        const windowH = 3;
+        const maxCorrect = Math.min(deficit, maxHr * windowH);
+        const bl = maxCorrect * tb / N513;
+        let bvCatch = Math.round(bl * 1000);
+        bvCatch = Math.min(200, Math.max(25, bvCatch));
+        const expectedRise = rise(an, bvCatch / 1000, tb);
+        const postRescueNa = an + expectedRise;
+        const T48 = getTarget48();
+        const remHr = Math.max(2, 48 - h);
+        const remRise = T48 - postRescueNa;
+        const rphNew = remRise / remHr;
+        let newRate = (rphNew * (tb + 1) * 1000) / (N513 - postRescueNa);
+        newRate = Math.max(5, Math.min(200, newRate));
+        let oldRate;
+        if (strategy === 'bolus') {
+            const bvOrig = gv('bolusVol') || 150;
+            const bdOrig = (gv('bolusDuration') || 20) / 60;
+            const rpOrig = parseInt(document.getElementById('bolusRepeat') ? document.getElementById('bolusRepeat').value : 1);
+            const postOrig = na + rise(na, (bvOrig * rpOrig) / 1000, tb);
+            const remTOrig = Math.max(1, 48 - bdOrig);
+            const rphOrig = (T48 - postOrig) / remTOrig;
+            oldRate = (rphOrig * (tb + 1) * 1000) / (N513 - postOrig);
+        } else {
+            oldRate = ((T48 - na) / 48) * (tb + 1) * 1000 / (N513 - na);
+        }
+        oldRate = Math.max(5, Math.min(200, oldRate));
+        const paceLabel = correctionPace === 'conservative' ? '🛡️ Conservative' : '🎯 Regular';
+        const detail = [
+            '═══════════════════════════════════════════',
+            '⚡ UNDERCORRECTION (vs TARGET Na⁺)',
+            '═══════════════════════════════════════════',
+            '',
+            `📊 INPUT:  Measured Na⁺: ${an.toFixed(1)}  Target: ${tt.toFixed(1)}  Deficit: ${deficit.toFixed(2)}`,
+            `   TBW (Watson): ${tb.toFixed(1)} L  Pace: ${paceLabel} (48h: ${T48.toFixed(0)})`,
+            '',
+            `💉 RESCUE BOLUS:  Max Safe: ${maxCorrect.toFixed(2)} mmol/L`,
+            `   Volume = (${maxCorrect.toFixed(2)} × ${tb.toFixed(1)}) / 513 = ${bvCatch} mL 3% NaCl`,
+            `   Expected ΔNa: +${expectedRise.toFixed(2)} → ~${postRescueNa.toFixed(1)}`,
+            '',
+            `💧 NEW RATE:  Remaining to ${T48.toFixed(0)}: ${remRise.toFixed(1)} over ${remHr.toFixed(0)}h`,
+            `   New Rate: ${newRate.toFixed(0)} mL/h (was ${oldRate.toFixed(0)} mL/h)`,
+            '',
+            '🩺 ORDERS:  ① STOP current 3%  ② BOLUS: '+bvCatch+' mL 3% over 10-20 min',
+            `   ③ RESTART at: ${newRate.toFixed(0)} mL/h  ④ Recheck Na⁺ in 1-2h`,
+            '═══════════════════════════════════════════'
+        ];
+        return { detail, bvCatch, expectedRise, newRate, postRescueNa, oldRate, deficit };
+    }
+
+    // ---------- WATSON CALCULATORS ----------
+    function calcUndercorrectionWatson() {
+        const an = gv('underNa') || 112;
+        const tt = gv('underTarget') || 117;
+        const hr = gv('underHr') || 12;
+        const tb = tbwWatson();
+        const resultDiv = document.getElementById('undercorrectionWatsonResult');
+        document.getElementById('watsonFormulaDisplay1').textContent = getWatsonFormulaText();
+        const deficit = tt - an;
+        if (deficit <= 0) { resultDiv.innerHTML = '<div class="alert alert-green">✅ Na⁺ is at or above target. No undercorrection.</div>'; return; }
+        const lim = lims();
+        const maxHr = lim.h;
+        const windowH = 3;
+        const maxCorrect = Math.min(deficit, maxHr * windowH);
+        const bl = maxCorrect * tb / N513;
+        let bvCatch = Math.round(bl * 1000);
+        bvCatch = Math.min(200, Math.max(25, bvCatch));
+        const expectedRise = rise(an, bvCatch / 1000, tb);
+        const postRescueNa = an + expectedRise;
+        const T48 = getTarget48();
+        const remHr = Math.max(2, 48 - hr);
+        const remRise = T48 - postRescueNa;
+        const rphNew = remRise / remHr;
+        let newRate = (rphNew * (tb + 1) * 1000) / (N513 - postRescueNa);
+        newRate = Math.max(5, Math.min(200, newRate));
+        const na = na0();
+        let oldRate;
+        if (strategy === 'bolus') {
+            const bvOrig = gv('bolusVol') || 150;
+            const bdOrig = (gv('bolusDuration') || 20) / 60;
+            const rpOrig = parseInt(document.getElementById('bolusRepeat') ? document.getElementById('bolusRepeat').value : 1);
+            const postOrig = na + rise(na, (bvOrig * rpOrig) / 1000, tb);
+            const remTOrig = Math.max(1, 48 - bdOrig);
+            const rphOrig = (T48 - postOrig) / remTOrig;
+            oldRate = (rphOrig * (tb + 1) * 1000) / (N513 - postOrig);
+        } else {
+            oldRate = ((T48 - na) / 48) * (tb + 1) * 1000 / (N513 - na);
+        }
+        oldRate = Math.max(5, Math.min(200, oldRate));
+        const paceLabel = correctionPace === 'conservative' ? '🛡️ CONSERVATIVE' : '🎯 REGULAR';
+        const paceColor = correctionPace === 'conservative' ? '#7c4d9e' : '#d48c2c';
+        let html = `<div style="font-size:0.7rem;color:${paceColor};font-weight:700;">${paceLabel} (48h: ${T48.toFixed(0)})</div>`;
+        html += `<div class="result-row"><div class="result-box"><strong>Deficit from Target</strong><div class="value orange">${deficit.toFixed(1)} mmol/L</div></div><div class="result-box"><strong>Severity</strong><div class="value orange">${deficit<2?'Mild':deficit<4?'Moderate':'Severe'}</div></div></div>`;
+        html += `<div class="result-row"><div class="result-box"><strong>Rescue Bolus (3%)</strong><div class="value orange">${bvCatch} mL</div><div style="font-size:0.7rem;">over 10-20 min</div></div><div class="result-box"><strong>Expected ΔNa</strong><div class="value orange">+${expectedRise.toFixed(2)}</div><div style="font-size:0.7rem;">→ ~${postRescueNa.toFixed(1)}</div></div></div>`;
+        html += `<div class="result-row"><div class="result-box"><strong>NEW 3% Rate</strong><div class="value orange">${newRate.toFixed(0)} mL/h</div><div style="font-size:0.7rem;">was ${oldRate.toFixed(0)} mL/h</div></div><div class="result-box"><strong>48h Target</strong><div class="value orange">${T48.toFixed(0)}</div></div></div>`;
+        html += `<div class="calc-box">TBW (Watson) = ${tb.toFixed(1)} L | Max Safe Corr = ${maxCorrect.toFixed(2)} mmol/L</div>`;
+        resultDiv.innerHTML = html;
+    }
+
+    function calcOvercorrectionWatson() {
+        const an = gv('overNa') || 121;
+        const tt = gv('overTarget') || 117;
+        const dur = gv('overDuration') || 4;
+        const tb = tbwWatson();
+        const resultDiv = document.getElementById('overcorrectionWatsonResult');
+        document.getElementById('watsonFormulaDisplay2').textContent = getWatsonFormulaText();
+        const excess = an - tt;
+        if (excess <= 0) { resultDiv.innerHTML = '<div class="alert alert-green">✅ Na⁺ is at or below target. No overcorrection.</div>'; return; }
+        let d5wVol = Math.round(((excess * tb) / tt) * 1000);
+        let d5wRate = Math.round(d5wVol / dur);
+        d5wRate = Math.min(400, Math.max(25, d5wRate));
+        const ddavpDose = (odsHighRisk || correctionPace === 'conservative') ? '2 mcg IV q8h' : '1-2 mcg IV q8-12h';
+        const T48 = getTarget48();
+        resultDiv.innerHTML = `<div style="font-size:0.7rem;color:#c0392b;font-weight:700;">48h Target: ${T48.toFixed(0)} | Pace: ${correctionPace==='conservative'?'🛡️ Conservative':'🎯 Regular'}</div>
+            <div class="result-row"><div class="result-box"><strong>Excess Above Target</strong><div class="value red">+${excess.toFixed(1)}</div></div><div class="result-box"><strong>Bring Back to</strong><div class="value red">${tt.toFixed(0)}</div></div></div>
+            <div class="result-row"><div class="result-box"><strong>D5W Volume</strong><div class="value red">${d5wVol} mL</div><div style="font-size:0.7rem;">over ${dur.toFixed(0)}h</div></div><div class="result-box"><strong>D5W Rate</strong><div class="value red">${d5wRate} mL/h</div></div></div>
+            <div class="result-row"><div class="result-box"><strong>DDAVP Dose</strong><div class="value red">${ddavpDose}</div></div><div class="result-box"><strong>Monitoring</strong><div class="value red">q1-2h</div></div></div>
+            <div class="calc-box">D5W = (${excess.toFixed(1)} × ${tb.toFixed(1)}) / ${tt.toFixed(0)} × 1000 = ${d5wVol} mL | TBW = ${tb.toFixed(1)} L</div>
+            <div class="alert alert-red" style="font-size:0.65rem;margin-top:4px;">⚠️ Titrate carefully. Avoid downward overcorrection below target.</div>`;
+    }
+
+    // ---------- MODAL ----------
+    function openUndercorrectionModal(an, tt, h) {
+        const result = calcUndercorrectionDetail(an, tt, h);
+        if (!result) return;
+        const modal = document.getElementById('undercorrectionModal');
+        const content = document.getElementById('undercorrectionModalContent');
+        content.innerHTML = `<pre style="white-space:pre-wrap;font-family:'Courier New',monospace;font-size:0.7rem;line-height:1.5;">${result.detail.join('\n')}</pre>`;
+        modal.style.display = 'flex';
+    }
+    function closeUndercorrectionModal() { document.getElementById('undercorrectionModal').style.display = 'none'; }
+    window.onclick = function(e) { if (e.target === document.getElementById('undercorrectionModal')) closeUndercorrectionModal(); }
+
+    // ---------- SAVE / CLEAR ----------
+    function saveRd(h, v) { if (v === '' || isNaN(parseFloat(v))) delete readings[h]; else readings[h] = parseFloat(v); updateAll(); }
+    function clearData() { readings = {}; updateAll(); }
+
+    // ---------- BUILD MIDDLE ----------
+    function buildMiddle() {
+        const mid = document.getElementById('middleCol');
+        const na = na0(), tb = tbw(), lim = lims();
+        const T48 = getTarget48();
+        if (strategy === 'bolus') {
+            let bv = gv('bolusVol') || 150, bd = gv('bolusDuration') || 20;
+            const rp = parseInt(document.getElementById('bolusRepeat') ? document.getElementById('bolusRepeat').value : 1);
+            const perB = rise(na, bv / 1000, tb);
+            const postSingle = na + perB;
+            const tot = bv * rp, bl = tot / 1000, totR = rise(na, bl, tb);
+            const postTotal = na + totR;
+            const bHr = bd / 60, remR = T48 - postTotal, remT = Math.max(1, 48 - bHr);
+            const rph = remR / remT;
+            let pRate = (rph * (tb + 1) * 1000) / (N513 - postTotal);
+            pRate = Math.max(5, Math.min(200, pRate));
+            const paceLabel = correctionPace === 'conservative' ? '🛡️ Conservative' : '🎯 Regular';
+            const paceColor = correctionPace === 'conservative' ? '#7c4d9e' : '#c0392b';
+            mid.innerHTML = `
+                <div class="card card-yellow"><h3><span class="step">1</span> Bolus Volume & Rate</h3>
+                    <div class="row"><div><label>Volume (mL)</label><input type="number" id="bolusVol" value="${bv}" min="50" max="300" step="10"></div>
+                    <div><label>Over (min)</label><input type="number" id="bolusDuration" value="${bd}" min="10" max="60" step="5"></div></div>
+                    <div class="calc-box">ΔNa = (513 − ${na.toFixed(0)}) × ${(bv/1000).toFixed(3)} ÷ (${tb.toFixed(1)} + ${(bv/1000).toFixed(3)}) = <strong>+${perB.toFixed(2)}</strong> → Post-bolus Na⁺: <strong style="color:#c0392b;">${postSingle.toFixed(1)}</strong></div>
+                    ${odsHighRisk ? '<div style="background:#fff0ee;border:1px solid #c0392b;padding:6px;border-radius:8px;font-size:0.7rem;color:#922b21;margin-top:4px;">⚠️ <strong>HIGH-RISK ODS:</strong> Consider smaller bolus (100 mL) or switch to Conservative pace.</div>' : ''}
+                </div>
+                <div class="card card-yellow"><h3><span class="step">2</span> Repeat Strategy</h3>
+                    <label>Number of Boluses</label><select id="bolusRepeat"><option value="1">×1</option><option value="2" selected>×2</option><option value="3">×3</option></select>
+                    <div class="calc-box">Total: ${rp} × ${bv} = <strong>${tot} mL</strong> | Rise: <strong style="color:#c0392b;">+${totR.toFixed(2)}</strong> | Post-all Na⁺: <strong style="color:#c0392b;">${postTotal.toFixed(1)}</strong></div>
+                </div>
+                <div class="card card-yellow"><h3><span class="step">3</span> Execute & Post-Bolus Infusion</h3>
+                    <div style="background:${correctionPace==='conservative'?'#f7f3ff':'#fff6e8'};border:2px solid ${paceColor};padding:8px;border-radius:10px;margin-top:4px;font-size:0.7rem;"><strong style="color:${paceColor};">${paceLabel} PACE</strong><br>Target 48h: <strong>${T48.toFixed(0)}</strong> (Na⁰ + ${correctionPace==='conservative'?'10':'18'}).</div>
+                    <button onclick="updateAll()" class="btn btn-red btn-block" style="margin-top:6px;">💉 CALCULATE</button>
+                    <div id="card3Result" style="margin-top:6px;"><div class="info-grid" style="margin-bottom:4px;"><div class="info-item highlight"><strong>Post-1st Bolus Na⁺</strong><span>${postSingle.toFixed(1)}</span></div><div class="info-item highlight"><strong>Remaining to ${T48.toFixed(0)}</strong><span>+${(T48-postTotal).toFixed(1)}</span></div></div><div class="rate-box red">${pRate.toFixed(1)} mL/h</div></div>
+                </div>`;
+        } else {
+            const tr = T48 - na, rph = tr / 48;
+            let rate = (rph * (tb + 1) * 1000) / (N513 - na);
+            rate = Math.max(5, Math.min(200, rate));
+            const paceLabel = correctionPace === 'conservative' ? '🛡️ Conservative' : '🎯 Regular';
+            const paceColor = correctionPace === 'conservative' ? '#7c4d9e' : '#1d8b4e';
+            mid.innerHTML = `
+                <div class="card card-green"><h3>💧 Steady Infusion — No Bolus</h3>
+                    <div style="background:${correctionPace==='conservative'?'#f7f3ff':'#e6f5ed'};border:2px solid ${paceColor};padding:8px;border-radius:10px;margin-top:4px;font-size:0.7rem;"><strong style="color:${paceColor};">${paceLabel} PACE</strong><br>Target 48h: <strong>${T48.toFixed(0)}</strong> (Na⁰ + ${correctionPace==='conservative'?'10':'18'}).</div>
+                    <p style="color:#1a6e3e;">Linear: ${na.toFixed(1)} → ${T48.toFixed(0)} @ 48h</p>
+                    <div class="info-grid-3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
+                        <div class="info-item"><strong>Start</strong><span>${na.toFixed(1)}</span></div>
+                        <div class="info-item"><strong>48h Target</strong><span>${T48.toFixed(0)}</span></div>
+                        <div class="info-item"><strong>Rise</strong><span>+${tr.toFixed(1)}</span></div>
+                    </div>
+                    <div class="rate-box">${rate.toFixed(1)} mL/h</div>
+                </div>`;
+        }
+    }
+
+    // ---------- UPDATE ALL ----------
+    function updateAll() {
+        const na = na0(), tb = tbw(), lim = lims();
+        const T48 = getTarget48();
+        document.getElementById('naDisplay').textContent = na.toFixed(1);
+        document.getElementById('tbwDisplay').textContent = tb.toFixed(1) + ' L';
+        document.getElementById('tbwFormula').textContent = 'Watson: ' + getWatsonFormulaText().replace(/\n/g, ' | ');
+        document.getElementById('watsonFormulaDisplay1').textContent = getWatsonFormulaText();
+        document.getElementById('watsonFormulaDisplay2').textContent = getWatsonFormulaText();
+        document.getElementById('regularTargetLabel').textContent = `${na.toFixed(0)} → ${(na+18).toFixed(0)}`;
+        document.getElementById('conservativeTargetLabel').textContent = `${na.toFixed(0)} → ${(na+10).toFixed(0)}`;
+        updateKAdvice();
+
+        const paceLabel = correctionPace === 'conservative' ? '🛡️ Conservative' : '🎯 Regular';
+        const odsLabel = odsHighRisk ? '<span style="color:#c0392b;">⚠️ HIGH</span>' : '<span style="color:#1d8b4e;">Standard</span>';
+        document.getElementById('summaryAlert').innerHTML = `<strong>📋 Phase 1:</strong> ${na.toFixed(1)} → ${T48.toFixed(0)} @ 48h (Na⁰ + ${correctionPace==='conservative'?'10':'18'}) | <strong>Phase 2:</strong> ${T48.toFixed(0)} → ${(gv('maintTarget72')||(T48+2))} @ 72h | <strong>Strategy:</strong> ${strategy === 'bolus' ? '🚨 Bolus' : '💧 Steady'} | <strong>Pace:</strong> ${paceLabel} | <strong>ODS:</strong> ${odsLabel} | <strong>TBW:</strong> ${tb.toFixed(1)} L (Watson)`;
+        document.getElementById('furstPNa').value = na.toFixed(1);
+        document.getElementById('catchNa').value = na.toFixed(1);
+        const t72default = T48 + 2;
+        document.getElementById('maintNa48').value = (readings[48] || T48).toFixed(1);
+        if (!document.getElementById('maintTarget72').dataset.userSet) {
+            document.getElementById('maintTarget72').value = t72default;
+        }
+        buildMiddle();
+
+        // Phase 1 result
+        const ir = document.getElementById('infusionResult');
+        if (strategy === 'bolus') {
+            const bv = gv('bolusVol') || 150, bd = (gv('bolusDuration') || 20) / 60;
+            const rp = parseInt(document.getElementById('bolusRepeat') ? document.getElementById('bolusRepeat').value : 1);
+            const post2 = na + rise(na, (bv * rp) / 1000, tb);
+            const remR2 = T48 - post2, remT2 = Math.max(1, 48 - bd);
+            const rph2 = remR2 / remT2;
+            let rate2 = (rph2 * (tb + 1) * 1000) / (N513 - post2);
+            rate2 = Math.max(5, Math.min(200, rate2));
+            ir.innerHTML = `<div style="color:#c0392b;font-size:0.75rem;">Post-all-boluses Na⁺: ${post2.toFixed(1)} | Target 48h: ${T48.toFixed(0)}</div><div class="rate-box red">${rate2.toFixed(1)} mL/h</div>`;
+        } else {
+            const tr3 = T48 - na, rph3 = tr3 / 48;
+            let rate3 = (rph3 * (tb + 1) * 1000) / (N513 - na);
+            rate3 = Math.max(5, Math.min(200, rate3));
+            ir.innerHTML = `<div class="rate-box">${rate3.toFixed(1)} mL/h</div>`;
+        }
+
+        // Phase 2
+        const n48 = gv('maintNa48') || T48, t72 = gv('maintTarget72') || (T48 + 2);
+        const ri = t72 - n48;
+        const md = document.getElementById('maintenanceResult');
+        if (ri > 0 && ri <= 8) {
+            const mrph = ri / 24;
+            let mrate = (mrph * (tb + 1) * 1000) / (N513 - n48);
+            mrate = Math.max(1, Math.min(50, mrate));
+            md.innerHTML = `<div>${n48.toFixed(1)} → ${t72.toFixed(0)} (+${ri.toFixed(1)})</div><div class="rate-box green">${mrate.toFixed(1)} mL/h</div>`;
+        }
+
+        // Catch-up
+        const cur = gv('catchNa') || na, tHr = gv('catchHr') || 12, win = parseInt(document.getElementById('catchWindow').value) || 3;
+        const bvC = strategy === 'bolus' ? (gv('bolusVol') || 150) : 0;
+        const tgt2 = tgt(na, tHr, tb, lim, bvC), def2 = tgt2 - cur;
+        const cd = document.getElementById('catchUpResult');
+        if (def2 <= 0) { cd.innerHTML = '<span style="color:#1d8b4e;">✅ At or above target</span>'; }
+        else {
+            const crph = def2 / win;
+            let crate = (crph * (tb + 1) * 1000) / (N513 - cur);
+            crate = Math.max(5, Math.min(200, crate));
+            cd.innerHTML = `<div>Deficit: ${def2.toFixed(1)} in ${win}h</div><div class="rate-box">${crate.toFixed(1)} mL/h</div>`;
+        }
+
+        // Furst
+        const uN = gv('furstUNa'), uK = gv('furstUK'), pN = gv('furstPNa'), uv = gv('furstVol'), ins = gv('furstIns');
+        const fr = document.getElementById('furstResult'), fd = document.getElementById('furstDetails');
+        if (pN > 0) {
+            const ratio = (uN + uK) / pN;
+            const efwc = uv > 0 ? uv * (1 - ratio) : null;
+            const cls = ratio < 0.5 ? 'green' : ratio < 1 ? 'orange' : 'red';
+            const emo = ratio < 0.5 ? '✅' : ratio < 1 ? '⚠️' : '🛑';
+            fr.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><div class="big-num ${cls}" style="min-width:100px;">${emo} ${ratio.toFixed(2)}</div><div style="font-size:0.8rem;"><strong>(${uN} + ${uK}) ÷ ${pN}</strong><br>${ratio<0.5?'Dilute — Works':ratio<1?'Borderline':'Concentrated — FAIL'}</div></div>`;
+            let dt = '';
+            if (efwc !== null) {
+                let mf = ins + efwc;
+                if (mf < 500) mf = 500;
+                if (mf > 4000) mf = 4000;
+                dt += `<div style="font-size:0.75rem;">EFWC: ${efwc.toFixed(0)} mL/d | Max Fluid: ${Math.round(mf)} mL/d</div>`;
+            }
+            if (ratio >= 1) dt += `<div class="alert alert-red" style="font-size:0.7rem;">⚠️ Ratio ≥ 1: Start Urea 15g BID or Tolvaptan 15mg</div>`;
+            fd.innerHTML = dt;
+        }
+
+        // Update fluid advice (in case urea checkbox changed)
+        updateFluidAdvice();
+
+        // ----- TABLE -----
+        const bvT = strategy === 'bolus' ? (gv('bolusVol') || 150) : 0;
+        const tbBody = document.getElementById('tableBody');
+        tbBody.innerHTML = '';
+        const timePoints = [{l:'Start',h:0},{l:'20 min',h:0.33}];
+        for (let i=1; i<=MH; i++) {
+            let s = '';
+            if (i===24) s = ' (D1)';
+            if (i===48) s = ' (D2)';
+            if (i===72) s = ' (D3)';
+            timePoints.push({l: i+'h'+s, h: i});
+        }
+        for (const tp of timePoints) {
+            const tt = Math.round(tgt(na, tp.h, tb, lim, bvT));
+            const up = Math.round(mxOk(na, tp.h, lim) * 10) / 10;
+            const lo = Math.round(mnOk(na, tp.h, tb, lim, bvT));
+            let act = readings[tp.h] !== undefined ? readings[tp.h] : '';
+            const an = (act !== '' && act !== null) ? parseFloat(act) : null;
+            let delta = '—', stat = '<span style="color:#999;">⏳</span>', ord = '<span style="color:#999;">Awaiting Na⁺</span>', cls = '';
+            if (an !== null && !isNaN(an)) {
+                const dlt = an - tt;
+                delta = (dlt >= 0 ? '+' : '') + dlt.toFixed(1);
+                const isP2 = tp.h > 48;
+                if (isP2) {
+                    const t72v = gv('maintTarget72') || (T48 + 2);
+                    if (an > t72v + 3) {
+                        stat = '<span style="color:#c0392b;">🛑 OVER</span>'; cls = 'row-danger';
+                        const excessP2 = an - tt;
+                        const d5wP2 = Math.round(((excessP2 * tb) / tt) * 1000);
+                        ord = `<div class="rescue-detail"><strong style="color:#c0392b;">🛑 OVERCORRECTION (above target ${tt}):</strong><br><span class="order-step red">① STOP 3% | ② Excess: +${excessP2.toFixed(1)}</span><span class="order-step red">③ D5W: ${d5wP2} mL | ④ DDAVP 1-2 mcg IV</span></div>`;
+                    } else if (an < tt - 2) {
+                        stat = '<span style="color:#d48c2c;">⚡ UNDER</span>'; cls = 'row-warning';
+                        ord = `<div class="rescue-detail"><strong>⚡ UNDERCORRECTION: ${(tt - an).toFixed(1)} below target (${tt})</strong><br><span class="order-step orange">↑ rate to reach target ${tt}</span></div>`;
+                    } else {
+                        stat = '<span style="color:#1d8b4e;">✅ ON TRACK</span>'; cls = 'row-success';
+                        ord = `<div class="rescue-detail">✅ At target range (${tt}). Continue ${paceLabel} pace.</div>`;
+                    }
+                } else if (dlt > 0.3) {
+                    stat = '<span style="color:#c0392b;">🛑 OVER</span>'; cls = 'row-danger';
+                    const excess = an - tt;
+                    const d5w = Math.round(((excess * tb) / tt) * 1000);
+                    const d5h = Math.max(2, Math.ceil(d5w / 400));
+                    const d5r = Math.round(d5w / d5h);
+                    ord = `<div class="rescue-detail"><strong style="color:#c0392b;">🛑 OVERCORRECTION (above target ${tt}):</strong><br><span class="order-step red">① STOP 3%</span><span class="order-step red">② Measured: ${an.toFixed(1)} − Target: ${tt} = +${excess.toFixed(1)}</span><span class="order-step red">③ D5W: ${d5w} mL @ ${d5r} mL/h × ${d5h}h</span><span class="order-step red">④ DDAVP 1-2 mcg IV stat</span><span class="order-step red">⑤ Bring back to target: ${tt}</span>${odsHighRisk ? '<span class="order-step red">⑥ HIGH-RISK: Continue DDAVP q8-12h</span>' : ''}</div>`;
+                } else if (dlt < -0.99) {
+                    stat = '<span style="color:#d48c2c;">⚡ UNDER</span>'; cls = 'row-warning';
+                    const res = calcUndercorrectionDetail(an, tt, tp.h);
+                    if (res) {
+                        ord = `<div class="rescue-detail"><strong>⚡ UNDERCORRECTION: ${res.deficit.toFixed(1)} below target (${tt}) [${paceLabel}]</strong><br>
+                            <span class="order-step orange">① RESCUE BOLUS: ${res.bvCatch} mL 3% over 10-20 min</span>
+                            <span class="order-step orange">② Expected ΔNa: +${res.expectedRise.toFixed(2)} → ~${res.postRescueNa.toFixed(1)}</span>
+                            <span class="order-step orange">③ NEW RATE: <strong style="color:#d48c2c;">${res.newRate.toFixed(0)} mL/h</strong> (was ${res.oldRate.toFixed(0)} mL/h)</span>
+                            <span class="order-step orange">④ Recheck Na⁺ in 1-2h</span>
+                            ${odsHighRisk ? '<span class="order-step orange">⑤ HIGH-RISK: Consider DDAVP clamp</span>' : ''}
+                            <br><button class="detail-btn" onclick="openUndercorrectionModal(${an},${tt},${tp.h})">📐 FULL CALC</button></div>`;
+                    }
+                } else {
+                    stat = '<span style="color:#1d8b4e;">✅ ON TRACK</span>'; cls = 'row-success';
+                    ord = `<div class="rescue-detail">✅ Na⁺ ${an.toFixed(1)} within 1 point of target (${tt}). Continue ${paceLabel} pace.</div>`;
+                }
+            }
+            tbBody.innerHTML += `<tr class="${cls}"><td><strong>${tp.l}</strong></td><td>${tp.h.toFixed(2)}</td><td style="color:#2d7fc1;font-weight:700;">${tt}</td><td style="color:#c0392b;">${up.toFixed(1)}</td><td style="color:#d48c2c;">${lo}</td><td><input type="number" id="inp_${tp.h.toFixed(2)}" value="${act}" step="0.1" class="inp-na" onchange="saveRd(${tp.h},this.value)"></td><td class="na-big">${delta}</td><td>${stat}</td><td>${ord}</td></tr>`;
+        }
+        drawGraph();
+    }
+
+    // ---------- GRAPH ----------
+    function drawGraph() {
+        const na = na0(), tb = tbw(), lim = lims();
+        const bv = strategy === 'bolus' ? (gv('bolusVol') || 150) : 0;
+        const svg = document.getElementById('graphSvg');
+        const W = 900, H = 240, margin = { top: 12, right: 20, bottom: 30, left: 38 };
+        const pw = W - margin.left - margin.right, ph = H - margin.top - margin.bottom;
+        const T48 = getTarget48();
+        const naMin = na - 2, naMax = Math.max(135, T48 + 20);
+        function toX(h) { return margin.left + (h / MH) * pw; }
+        function toY(v) { return margin.top + ph - ((v - naMin) / (naMax - naMin)) * ph; }
+        let html = '';
+        let upperPts = '';
+        for (let h = 0; h <= MH; h += 0.5) { const uv = Math.min(mxOk(na, h, lim), naMax); upperPts += toX(h) + ',' + toY(uv) + ' '; }
+        html += `<polygon points="${upperPts} ${toX(MH)},${toY(naMax)} ${toX(0)},${toY(naMax)}" fill="rgba(192,57,43,0.05)" stroke="none"/>`;
+        for (let h = 0; h <= MH; h += 12) { const gx = toX(h); html += `<line x1="${gx}" y1="${margin.top}" x2="${gx}" y2="${margin.top+ph}" stroke="#ecf0f1" stroke-width="0.5"/>`; }
+        function dc(getY, color, width, dash) {
+            let d = 'M';
+            for (let h = 0; h <= MH; h += 0.2) {
+                const yv = Math.max(naMin, Math.min(getY(h), naMax));
+                d += (h === 0 ? '' : 'L') + toX(h).toFixed(1) + ',' + toY(yv).toFixed(1) + ' ';
+            }
+            return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ''} vector-effect="non-scaling-stroke"/>`;
+        }
+        html += dc(h => mxOk(na, h, lim), '#c0392b', 2.5, '8,5');
+        html += dc(h => tgt(na, h, tb, lim, bv), '#2d7fc1', 3.5, '');
+        html += dc(h => mnOk(na, h, tb, lim, bv), '#d48c2c', 2.5, '8,5');
+        if (correctionPace === 'conservative') {
+            const orig = correctionPace;
+            correctionPace = 'regular';
+            const regLim = lims();
+            html += dc(h => tgt(na, h, tb, regLim, bv), '#7c4d9e', 1.5, '6,4');
+            correctionPace = orig;
+        }
+        const entries = Object.keys(readings).filter(k => parseFloat(k) <= MH).map(k => ({ h: parseFloat(k), na: readings[k] })).sort((a,b) => a.h - b.h);
+        let ax = 0, ay = 0, first = true;
+        for (let i = 0; i < entries.length; i++) {
+            const ex = toX(entries[i].h), ey = toY(entries[i].na);
+            const isLast = (i === entries.length - 1), r = isLast ? 6 : 4.5, col = isLast ? '#1d8b4e' : '#c0392b';
+            if (!first) html += `<line x1="${ax}" y1="${ay}" x2="${ex}" y2="${ey}" stroke="#c0392b" stroke-width="1.5" opacity="0.5"/>`;
+            html += `<circle cx="${ex}" cy="${ey}" r="${r}" fill="${col}" stroke="white" stroke-width="2"/>`;
+            html += `<text x="${ex+8}" y="${ey-6}" font-size="9" fill="${col}" font-weight="bold">${entries[i].na.toFixed(1)}</text>`;
+            ax = ex; ay = ey; first = false;
+        }
+        html += `<line x1="${margin.left}" y1="${margin.top+ph}" x2="${margin.left+pw}" y2="${margin.top+ph}" stroke="#1e2a3a" stroke-width="1.5"/>`;
+        html += `<line x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${margin.top+ph}" stroke="#1e2a3a" stroke-width="1.5"/>`;
+        for (let h = 0; h <= MH; h += 12) { const lx = toX(h); html += `<text x="${lx}" y="${margin.top+ph+16}" text-anchor="middle" font-size="10" fill="#5b6f82">${h}h</text>`; }
+        svg.innerHTML = html;
+    }
+
+    // ---------- EVENT BINDING ----------
+    const inputs = ['naSlider','sex','age','weight','height','timing','symptoms','maintTarget72','kLevel'];
+    for (const id of inputs) {
+        const el = document.getElementById(id);
+        if (el) { el.addEventListener('input', updateAll); el.addEventListener('change', updateAll); }
+    }
+    document.getElementById('maintTarget72').addEventListener('input', function() { this.dataset.userSet = 'true'; });
+    document.getElementById('maintTarget72').addEventListener('change', function() { this.dataset.userSet = 'true'; });
+
+    const odsCheckboxes = ['odsNa105','odsHypoK','odsMalnutrition','odsAlcohol','odsLiver','odsThiazide','odsElderly','odsHypoxia'];
+    for (const id of odsCheckboxes) {
+        document.getElementById(id).addEventListener('change', updateODSRisk);
+    }
+
+    // Urea checkbox listener
+    document.getElementById('ureaTherapy').addEventListener('change', updateFluidAdvice);
+
+    window.onload = function() {
+        updateODSRisk();
+        setStrategy('bolus');
+        setCorrectionPace('regular');
+        updateFluidAdvice();
+        updateAll();
+    };
+</script>
+</body>
+</html>
